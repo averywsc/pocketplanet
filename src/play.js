@@ -131,14 +131,16 @@ function hud() {
     icon(path('M6 15l6-6 6 6'))
   $('questBody').innerHTML =
     stage === 4
-      ? '<h2>' +
+      ? fieldTag() +
+        '<h2>' +
         (ending === 'inside' ? 'Still 8:17' : 'World in bloom') +
         '</h2><div class="task">Creations<span>' +
         placed.length +
         '</span></div><div class="task">Suns collected<span>' +
         collected +
         '</span></div>'
-      : '<h2>' +
+      : fieldTag() +
+        '<h2>' +
         chapters[Math.min(stage, 2)][0] +
         '</h2>' +
         chapters[Math.min(stage, 2)][1]
@@ -252,6 +254,10 @@ function thumbs() {
     light(s)
     let a = group(s)
     make(a, false)
+    // Put the models on little slices of the island.
+    const radius = [0.247, 0.33, 0.36, 0.26, 0.31][i]
+    tube(a, '#b2743e', 0, -0.048, 0, radius, radius * 0.84, 0.06, 9)
+    tube(a, '#9dbc45', 0, -0.011, 0, radius, radius, 0.027, 9)
     a.rotation.y = i === 2 ? -0.27 : -0.55
     a.rotation.x = 0.26
     let bounds = new T.Box3().setFromObject(a, true),
@@ -275,7 +281,9 @@ function thumbs() {
         'Earn +2 every 5 seconds',
       ][i]
     b.innerHTML =
-      '<img draggable="false" alt="" src="' +
+      '<span class="keycap" aria-hidden="true">' +
+      (i + 1) +
+      '</span><img draggable="false" alt="" src="' +
       world.toDataURL() +
       '"><span class="name">' +
       name +

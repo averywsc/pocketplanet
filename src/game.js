@@ -421,5 +421,10 @@ function paintSky() {
   gc.putImageData(pixels, 0, 0)
   g.fillStyle = g.createPattern(gr, 'repeat')
   g.fillRect(0, 0, W, H)
+  if (!document.documentElement.style.getPropertyValue('--fiber')) {
+    for (let i = 3; i < pixels.data.length; i += 4) pixels.data[i] *= 1.95
+    gc.putImageData(pixels, 0, 0)
+    document.documentElement.style.setProperty('--fiber', 'url(' + gr.toDataURL() + ')')
+  }
   seed = n
 }

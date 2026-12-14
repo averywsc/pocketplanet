@@ -1,3 +1,4 @@
+receiverArt()
 thumbs()
 restore()
 hud()

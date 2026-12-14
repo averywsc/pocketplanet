@@ -635,14 +635,20 @@
     ></canvas
     ><canvas id="fx"></canvas>
     <div id="grain" class="layer"></div>
+    <div id="scope" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div id="receiver">
-      <div id="dial">
-        <span id="frequency"></span>
-        <div class="bar"><div id="strength"></div></div>
-        <span id="number"></span>
-      </div>
       <div id="instruction" role="status"></div>
-      <div id="controls"><button id="hide">Hold to hide</button><button id="listen">Listen</button></div>
+      <div id="chassis">
+        <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+        <div id="meter" aria-hidden="true"></div>
+        <div id="dial">
+          <span id="frequency"></span>
+          <div id="tuning"></div>
+        </div>
+        <div id="controls">
+          <button id="hide">Hold to hide</button><button id="listen">Listen</button>
+        </div>
+      </div>
     </div>
     <div id="hud">
       <div id="brand"></div>

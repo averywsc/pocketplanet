@@ -89,7 +89,8 @@ function storyPage(id) {
   soundscape.pageSound(id)
   $('shade').className = 'reading ' + (dark() ? 'transmission' : '')
   modal(
-    '<div class="label">' +
+    (rec ? tapeArt(i) : dark() ? '' : postmark()) +
+      '<div class="label">' +
       label +
       '</div><h2>' +
       title +
@@ -202,13 +203,13 @@ function syncStory() {
     $('toast').classList.remove('show')
   }
   $('brand').innerHTML = dark()
-    ? 'WICK MILL &nbsp; / &nbsp; 20:17'
+    ? receiverName()
     : ending === 'inside'
       ? 'Kit’s Planet'
       : logo + 'Pocket Planet'
   if (!dark()) return
   $('frequency').textContent = ['93.6', '101.4', '107.7', '—'][memory] + ' MHz'
-  $('number').textContent = 'TAPE 0' + min(memory + 1, 3) + ' / 03'
+  $('tuning').querySelector('i').style.left = [28, 67, 98.5, 0][memory] + '%'
   $('listen').disabled = true
 }
 function resumeStory() {
@@ -305,49 +306,6 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', () => {
   hiding = false
 })
-function eye(g, x, y, r, open, dir = 0) {
-  g.save()
-  g.translate(x, y)
-  g.scale(1, max(0.015, open))
-  g.beginPath()
-  g.moveTo(-r, 0)
-  g.bezierCurveTo(-0.33 * r, -0.67 * r, 0.42 * r, -0.63 * r, r, 0)
-  g.bezierCurveTo(r * 0.26, 0.68 * r, -r * 0.29, 0.56 * r, -r, 0)
-  g.fillStyle = '#ffc195'
-  g.shadowColor = '#db2125'
-  g.shadowBlur = 22
-  g.fill()
-  g.clip()
-  g.shadowBlur = 0
-  for (let i = 0; i < 35; i++) {
-    let u = sin(i * 14.79),
-      v = cos(i * 29.47)
-    g.strokeStyle = '#c0342e90'
-    g.lineWidth = 0.9
-    g.beginPath()
-    g.moveTo(u * r, v * r)
-    g.lineTo(u * 0.79 * r, v * 0.56 * r)
-    g.lineTo(u * 0.62 * r + 0.03 * r, v * 0.42 * r)
-    g.stroke()
-  }
-  g.translate(dir * r * 0.24, 0)
-  for (let [s, c] of [
-    [0.56, '#360916'],
-    [0.49, '#ae1920'],
-    [0.34, '#1d0610'],
-    [0.29, '#03010a'],
-  ]) {
-    g.beginPath()
-    g.arc(0, 0, r * s, 0, TAU)
-    g.fillStyle = c
-    g.fill()
-  }
-  g.beginPath()
-  g.arc(-r * 0.195, -r * 0.24, r * 0.07, 0, TAU)
-  g.fillStyle = '#fff8d6'
-  g.fill()
-  g.restore()
-}
 function veil(t) {
   let g = ctx,
     wide = W > 720,
@@ -370,24 +328,7 @@ function veil(t) {
   }
   let m = dark() ? menace : 0.48 + 0.18 * sin(t * 0.7)
   if (lost > 0) m = 1
-  for (let side of [-1, 1]) {
-    g.save()
-    g.translate(side < 0 ? 0 : W, 0)
-    g.scale(side, 1)
-    let w = W * (0.05 + 0.14 * m)
-    for (let i = 0; i < 14; i++) {
-      let y = ((i + 0.6) * H) / 14,
-        len = w * (0.42 + 0.6 * abs(sin(i * 41.3 + side * 7 + t * 0.28))),
-        thick = H * (0.034 + 0.043 * m)
-      g.beginPath()
-      g.moveTo(0, y - thick)
-      g.quadraticCurveTo(len * 0.7, y - thick * 0.2, len, y + sin(t + i) * 0.14 * len)
-      g.quadraticCurveTo(len * 0.45, y, 0, y + thick)
-      g.fillStyle = '#06060ddb'
-      g.fill()
-    }
-    g.restore()
-  }
+  nightBackdrop(g, t, m)
   let x = wide ? W * 0.836 : cx,
     y = wide ? H * 0.28 : H * 0.144,
     sz = min(W * 0.12, H * 0.135)
@@ -398,8 +339,8 @@ function veil(t) {
     g.fillStyle = '#09050cce'
     g.fillRect(0, 0, W, H)
   }
-  haze(g, x, y, sz * 1.64, '#ed18253b')
-  eye(g, x, y, sz, 0.023 + 0.97 * m, sin(t * 0.71))
+  haze(g, x, y, sz * 1.72, '#f7321640')
+  eye(g, x, y, sz, 0.078 + 0.922 * m, 0.85 * sin(t * 0.71))
   if (memory > 0 && wide) {
     eye(g, W * 0.13, H * 0.43, sz * 0.45, m, -1)
     if (memory > 1) eye(g, W * 0.2, H * 0.54, sz * 0.31, m, -1)
@@ -425,30 +366,31 @@ function radio(dt) {
     g.save()
     g.lineWidth = 1.5
     g.strokeStyle = '#f5f9ed9f'
-    g.setLineDash([6, 7])
+    reticle(g, ring)
+    g.setLineDash([21, 3])
     g.beginPath()
     g.arc(cx, cy, ring, 0, TAU)
     g.stroke()
     g.setLineDash([])
     g.lineWidth = 3
-    g.strokeStyle = '#b9ffdf'
+    g.strokeStyle = '#ffca70'
     g.beginPath()
     g.arc(cx, cy, ring, -PI / 2, -PI / 2 + TAU * lock)
     g.stroke()
     if (front) {
       haze(g, x, y, 52 + 15 * pulse, '#ff2021e6')
-      star(g, x, y, 19 + 6 * pulse, '#ffebe2')
+      star(g, x, y, 14 + 6 * pulse, '#ffebe2')
       g.lineWidth = 2
       g.strokeStyle = '#ff9b87'
       g.beginPath()
-      g.arc(x, y, 18 + 7 * pulse, 0, TAU)
+      g.arc(x, y, 15 + 7 * pulse, 0, TAU)
       g.stroke()
     }
     if (!center) {
       g.save()
       g.translate(cx, cy)
       g.rotate(angle + (front ? 0 : PI))
-      g.translate(ring + 16 + 4 * pulse, 0)
+      g.translate(ring + 20 + 4 * pulse, 0)
       g.beginPath()
       g.moveTo(9, 0)
       g.lineTo(-5, -7)
@@ -499,7 +441,7 @@ function radio(dt) {
   if ($('instruction').textContent !== msg) $('instruction').textContent = msg
   rx.classList.toggle('alert', menace > 0.22 && !hiding)
   hide.classList.toggle('held', hiding)
-  $('strength').style.width = 50 + 50 * p.z + '%'
+  $('needle').style.transform = 'rotate(' + (44 * p.z + sin(time * 12) * 0.5) + 'deg)'
 }
 function tuneTime(dt) {
   phaseTime += dt

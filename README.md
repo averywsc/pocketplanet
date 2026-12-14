@@ -38,4 +38,4 @@ npm test
 
 The test runs a complete playthrough in a fresh Chrome profile. Set `BROWSER=msedge` to run against Microsoft Edge instead. The test and story source contain spoilers.
 
-The artwork is generated from Three.js geometry and canvas drawing commands. Audio uses Web Audio synthesis. The build embeds Three.js and the Fredoka and Nunito fonts, with licenses in the HTML.
+The artwork combines Three.js geometry, canvas drawing and original SVG illustrations. The soundtrack and effects use Web Audio synthesis. The build embeds Three.js, Fraunces, Nunito, Fredoka, Barlow Condensed, IBM Plex Mono and Caveat. Licenses are included in the HTML.
