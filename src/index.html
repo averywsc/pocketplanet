@@ -1,64 +1,639 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Pocket Planet</title>
-<style>/*fonts*/
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-:root{--paper:#fff6dc;--gold:#ffda72;--ink:#382949;--edge:clamp(16px,2.4vw,44px);--panel:linear-gradient(145deg,rgba(59,44,89,.94),rgba(39,32,65,.95))}
-body{margin:0;overflow:hidden;background:#715c97;color:var(--paper);font:800 15px nunito,sans-serif;touch-action:none}
-canvas,.layer,#hud{position:fixed;inset:0;width:100%;height:100%}#world{cursor:grab}#world:active{cursor:grabbing}
-.layer,#hud,#fx{pointer-events:none}
-#hud{transition:opacity .25s}button{pointer-events:auto;cursor:pointer;font:inherit;border:none;color:inherit;padding:0;background:none;transition:transform .16s,filter .16s}button:hover{transform:translateY(-3px);filter:brightness(1.09)}button:active{transform:translateY(1px) scale(.96)}button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-svg{vertical-align:middle;flex-shrink:0}
-.glass,.round,#money{background:var(--panel);box-shadow:0 5px 0 #281e4636,0 10px 28px #30193c24,inset 0 2px 0 #ffffff12;border:1.5px solid #fce2ff57}
-.round,#money{display:flex;justify-content:center;align-items:center;height:48px;border-radius:26px}
-.round{width:48px}.round svg{width:23px;height:23px}
-#brand{position:absolute;left:var(--edge);top:calc(var(--edge) - 6px);display:flex;align-items:center;gap:10px;font:700 clamp(28px,2.8vw,44px)/1 fredoka;letter-spacing:-1px;color:#fff5d8;text-shadow:0 3px 0 #623854,0 5px 12px #38183b55;transform:rotate(-2deg)}#brand svg{width:1.55em;height:1.55em;filter:drop-shadow(0 4px 0 #52345088)}
-#top{position:absolute;right:var(--edge);top:var(--edge);display:flex;gap:10px;align-items:center}
-#money{padding:0 17px 0 10px;gap:8px;font:600 24px fredoka;font-variant-numeric:tabular-nums}#money svg{width:32px;height:32px;filter:drop-shadow(0 0 6px #ffcb5566)}
-#rate{font:800 13px nunito;color:var(--gold);margin:0 0 -2px 3px}
-#quest{position:absolute;left:var(--edge);top:calc(var(--edge) + clamp(66px,5.8vw,90px));border-radius:22px;width:244px;padding:17px 19px 16px;pointer-events:auto}
-#questHead{width:100%;display:flex;align-items:center;gap:7px;text-transform:uppercase;font:800 11px nunito;letter-spacing:1.6px;color:var(--gold)}
-#questHead svg:last-child{margin-left:auto}#questHead svg{width:17px;height:17px}
-#quest h2{font:600 22px fredoka;margin:6px 0 12px;letter-spacing:.1px}
-.task{display:flex;align-items:center;gap:8px;font-size:14px;line-height:26px;color:#f5e9fa}
-.task span:last-child{margin-left:auto;font-size:13px;color:#dfcee7}
-.check{height:15px;width:15px;border-radius:50%;border:2px solid #c8b0d3a6;display:flex;align-items:center;justify-content:center}
-.done .check{background:#a9e19b;border-color:#a9e19b;color:var(--ink)}.done{color:#bce9ad}
-.reward{display:flex;align-items:center;font-size:13px;gap:5px;color:var(--gold);margin-top:11px;border-top:1px solid #eee0ff29;padding-top:10px}.reward svg,.price svg{height:19px;width:19px}
-.reward span{margin-right:auto;color:#d4bddf}.compact #questBody{display:none}.compact #questHead svg:last-child{transform:rotate(180deg)}
-#tools{position:absolute;bottom:max(22px,3.4vh);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:9px;border-radius:29px}
-.card{position:relative;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;width:clamp(82px,7.15vw,112px);height:clamp(94px,12vh,122px);background:linear-gradient(#9689c33d,#9982be21);border-radius:20px;box-shadow:inset 0 1px 0 #ffffff1f;padding-bottom:8px;gap:2px}
-.card img{position:absolute;width:90%;height:64%;object-fit:contain;top:-3px;pointer-events:none;filter:drop-shadow(0 4px 2px #1a0b3a47)}
-.name{font:600 16px/1.2 fredoka}.price{display:flex;align-items:center;color:var(--gold);font:800 13px/1 nunito;gap:4px}.price svg{height:16px;width:16px}
-.card.sel{background:linear-gradient(165deg,#fff4c2,#ffd46e);color:#482840;transform:translateY(-9px);box-shadow:0 5px 0 #dc8d49,0 9px 14px #140f273d,inset 0 0 0 3px #fff3bd}
-.sel .price{color:#693c39}.sel img{transform:translateY(-5px) scale(1.08)}.card:not(.sel):hover{background:#ffffff29}
-#tips,#actions{position:absolute;bottom:var(--edge);display:flex;align-items:center;gap:10px}#tips{left:var(--edge);color:#fff3e9;font:800 13px nunito;text-shadow:0 1px 3px #422453}#tips svg{width:18px;height:18px}#tips i{width:4px;height:4px;border-radius:100%;background:#fce8df88;margin:0 3px}
-#actions{right:var(--edge)}#actions button:disabled{opacity:.53;cursor:default;transform:none}
-#toast{position:absolute;bottom:calc(max(22px,3.4vh) + clamp(94px,12vh,122px) + 40px);left:50%;transform:translate(-50%,10px);opacity:0;transition:.2s;padding:9px 18px;border-radius:24px;white-space:nowrap;font-size:14px}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#exit{display:none;position:fixed;right:22px;bottom:22px;opacity:.65}.photo #hud{visibility:hidden;opacity:0}.photo #exit{display:flex}
-#shade{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#2016306e;backdrop-filter:blur(8px)}[hidden]{display:none!important}
-#modal{width:min(410px,91vw);max-height:90vh;overflow:auto;padding:30px;border-radius:28px;position:relative;text-align:center;touch-action:pan-y}
-#modal h2{font:600 29px fredoka;margin:4px 0 14px}#modal p{color:#efdef3;margin:10px 0;font-size:15px;line-height:1.55}#modal small{display:block;margin:14px 0;color:#cfb9dc}#modal button{padding:11px 22px;background:#ffffff14;border-radius:16px;margin-top:8px;width:100%}
-#modal .go{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #dc8d49;font:600 18px fredoka}
-#modal .emblem svg{height:56px;width:56px;margin-bottom:5px}
-#modal .danger{color:#ffbfae;background:none;font-size:13px;padding:6px}
-@media(max-width:1050px){#tips{display:none}#quest{width:210px;padding:14px}#quest h2{font-size:19px}.task{font-size:13px}#actions{flex-direction:column}.round{height:42px;width:42px}#money{height:42px}}
-@media(max-width:760px),(max-height:560px){
-:root{--edge:13px}#brand{top:12px;font-size:24px;gap:4px}#brand svg{width:36px}#top{gap:5px}.round{width:37px;height:37px}.round svg{width:19px;height:19px}#money{font-size:19px;gap:4px;padding:0 9px;height:37px}#money svg{width:23px}#rate{display:none}
-#quest{top:62px;width:188px;padding:10px 12px;border-radius:17px}#questHead{font-size:10px}#quest h2{font-size:17px;margin:4px 0}.task{font-size:12px;line-height:20px}.reward{margin-top:5px;padding-top:5px;font-size:12px}
-#tools{bottom:max(16px,env(safe-area-inset-bottom));border-radius:21px;gap:4px;padding:6px}.card{width:min(17.5vw,79px);height:87px;border-radius:15px;padding-bottom:6px}.name{font-size:13px}.price{font-size:12px}.price svg{width:14px;height:14px}
-#actions{bottom:129px;gap:6px}#toast{bottom:175px;font-size:12px}
-}
-@media(max-width:480px){#brand{font-size:21px}#brand svg{width:31px}#actions{flex-direction:row;bottom:130px}#sound{display:none}#toast{bottom:182px}#quest{top:58px}}
-@media(max-height:560px){#tools{bottom:8px}.card{height:65px;width:72px;gap:0;padding-bottom:2px}.card img{height:58%}.name{font-size:12px}#actions{bottom:12px}#toast{bottom:102px}#quest{width:176px}#quest h2{font-size:16px}}
-</style></head><body>
-<canvas id="sky"></canvas><canvas id="world" aria-label="Drag the planet to rotate. Select a building and click a patch of grass to place it."></canvas><canvas id="fx"></canvas>
-<div id="hud">
-<div id="brand"></div>
-<div id="top"><div id="money" title="Sunlight • income every 5 seconds"></div><button class="round" id="sound" aria-label="Toggle sound"></button><button class="round" id="menu" aria-label="Game menu" title="Game menu"></button></div>
-<div id="quest" class="glass"><button id="questHead" aria-label="Show or hide goals"></button><div id="questBody"></div></div>
-<div id="tips"></div><div id="tools" class="glass"></div>
-<div id="actions"><button class="round" id="undo" title="Undo last build (Z)" aria-label="Undo last build"></button><button class="round" id="home" title="Reset view (R)" aria-label="Reset view"></button><button class="round" id="photo" title="Photo mode (P)" aria-label="Photo mode"></button></div>
-<div id="toast" class="glass" role="status"></div>
-</div><button class="round" id="exit" title="Leave photo mode" aria-label="Leave photo mode"></button>
-<div id="shade" hidden><div class="glass" id="modal" role="dialog" aria-modal="true"></div></div>
-<!--licenses--><script>/*game*/</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Pocket Planet</title>
+    <style>
+      /*fonts*/
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :root {
+        --paper: #fff6dc;
+        --gold: #ffda72;
+        --ink: #382949;
+        --edge: clamp(16px, 2.4vw, 44px);
+        --panel: linear-gradient(145deg, rgba(59, 44, 89, 0.94), rgba(39, 32, 65, 0.95));
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #715c97;
+        color: var(--paper);
+        font:
+          800 15px nunito,
+          sans-serif;
+        touch-action: none;
+      }
+      canvas,
+      .layer,
+      #hud {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #world {
+        cursor: grab;
+      }
+      #world:active {
+        cursor: grabbing;
+      }
+      .layer,
+      #hud,
+      #fx {
+        pointer-events: none;
+      }
+      #hud {
+        transition: opacity 0.25s;
+      }
+      button {
+        pointer-events: auto;
+        cursor: pointer;
+        font: inherit;
+        border: none;
+        color: inherit;
+        padding: 0;
+        background: none;
+        transition:
+          transform 0.16s,
+          filter 0.16s;
+      }
+      button:hover {
+        transform: translateY(-3px);
+        filter: brightness(1.09);
+      }
+      button:active {
+        transform: translateY(1px) scale(0.96);
+      }
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 4px;
+      }
+      svg {
+        vertical-align: middle;
+        flex-shrink: 0;
+      }
+      .glass,
+      .round,
+      #money {
+        background: var(--panel);
+        box-shadow:
+          0 5px 0 #281e4636,
+          0 10px 28px #30193c24,
+          inset 0 2px 0 #ffffff12;
+        border: 1.5px solid #fce2ff57;
+      }
+      .round,
+      #money {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 48px;
+        border-radius: 26px;
+      }
+      .round {
+        width: 48px;
+      }
+      .round svg {
+        width: 23px;
+        height: 23px;
+      }
+      #brand {
+        position: absolute;
+        left: var(--edge);
+        top: calc(var(--edge) - 6px);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 700 clamp(28px, 2.8vw, 44px) / 1 fredoka;
+        letter-spacing: -1px;
+        color: #fff5d8;
+        text-shadow:
+          0 3px 0 #623854,
+          0 5px 12px #38183b55;
+        transform: rotate(-2deg);
+      }
+      #brand svg {
+        width: 1.55em;
+        height: 1.55em;
+        filter: drop-shadow(0 4px 0 #52345088);
+      }
+      #top {
+        position: absolute;
+        right: var(--edge);
+        top: var(--edge);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      #money {
+        padding: 0 17px 0 10px;
+        gap: 8px;
+        font: 600 24px fredoka;
+        font-variant-numeric: tabular-nums;
+      }
+      #money svg {
+        width: 32px;
+        height: 32px;
+        filter: drop-shadow(0 0 6px #ffcb5566);
+      }
+      #rate {
+        font: 800 13px nunito;
+        color: var(--gold);
+        margin: 0 0 -2px 3px;
+      }
+      #quest {
+        position: absolute;
+        left: var(--edge);
+        top: calc(var(--edge) + clamp(66px, 5.8vw, 90px));
+        border-radius: 22px;
+        width: 244px;
+        padding: 17px 19px 16px;
+        pointer-events: auto;
+      }
+      #questHead {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        text-transform: uppercase;
+        font: 800 11px nunito;
+        letter-spacing: 1.6px;
+        color: var(--gold);
+      }
+      #questHead svg:last-child {
+        margin-left: auto;
+      }
+      #questHead svg {
+        width: 17px;
+        height: 17px;
+      }
+      #quest h2 {
+        font: 600 22px fredoka;
+        margin: 6px 0 12px;
+        letter-spacing: 0.1px;
+      }
+      .task {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        line-height: 26px;
+        color: #f5e9fa;
+      }
+      .task span:last-child {
+        margin-left: auto;
+        font-size: 13px;
+        color: #dfcee7;
+      }
+      .check {
+        height: 15px;
+        width: 15px;
+        border-radius: 50%;
+        border: 2px solid #c8b0d3a6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .done .check {
+        background: #a9e19b;
+        border-color: #a9e19b;
+        color: var(--ink);
+      }
+      .done {
+        color: #bce9ad;
+      }
+      .reward {
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+        gap: 5px;
+        color: var(--gold);
+        margin-top: 11px;
+        border-top: 1px solid #eee0ff29;
+        padding-top: 10px;
+      }
+      .reward svg,
+      .price svg {
+        height: 19px;
+        width: 19px;
+      }
+      .reward span {
+        margin-right: auto;
+        color: #d4bddf;
+      }
+      .compact #questBody {
+        display: none;
+      }
+      .compact #questHead svg:last-child {
+        transform: rotate(180deg);
+      }
+      #tools {
+        position: absolute;
+        bottom: max(22px, 3.4vh);
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px;
+        border-radius: 29px;
+      }
+      .card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-direction: column;
+        width: clamp(82px, 7.15vw, 112px);
+        height: clamp(94px, 12vh, 122px);
+        background: linear-gradient(#9689c33d, #9982be21);
+        border-radius: 20px;
+        box-shadow: inset 0 1px 0 #ffffff1f;
+        padding-bottom: 8px;
+        gap: 2px;
+      }
+      .card img {
+        position: absolute;
+        width: 90%;
+        height: 64%;
+        object-fit: contain;
+        top: -3px;
+        pointer-events: none;
+        filter: drop-shadow(0 4px 2px #1a0b3a47);
+      }
+      .name {
+        font: 600 16px/1.2 fredoka;
+      }
+      .price {
+        display: flex;
+        align-items: center;
+        color: var(--gold);
+        font: 800 13px/1 nunito;
+        gap: 4px;
+      }
+      .price svg {
+        height: 16px;
+        width: 16px;
+      }
+      .card.sel {
+        background: linear-gradient(165deg, #fff4c2, #ffd46e);
+        color: #482840;
+        transform: translateY(-9px);
+        box-shadow:
+          0 5px 0 #dc8d49,
+          0 9px 14px #140f273d,
+          inset 0 0 0 3px #fff3bd;
+      }
+      .sel .price {
+        color: #693c39;
+      }
+      .sel img {
+        transform: translateY(-5px) scale(1.08);
+      }
+      .card:not(.sel):hover {
+        background: #ffffff29;
+      }
+      #tips,
+      #actions {
+        position: absolute;
+        bottom: var(--edge);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #tips {
+        left: var(--edge);
+        color: #fff3e9;
+        font: 800 13px nunito;
+        text-shadow: 0 1px 3px #422453;
+      }
+      #tips svg {
+        width: 18px;
+        height: 18px;
+      }
+      #tips i {
+        width: 4px;
+        height: 4px;
+        border-radius: 100%;
+        background: #fce8df88;
+        margin: 0 3px;
+      }
+      #actions {
+        right: var(--edge);
+      }
+      #actions button:disabled {
+        opacity: 0.53;
+        cursor: default;
+        transform: none;
+      }
+      #toast {
+        position: absolute;
+        bottom: calc(max(22px, 3.4vh) + clamp(94px, 12vh, 122px) + 40px);
+        left: 50%;
+        transform: translate(-50%, 10px);
+        opacity: 0;
+        transition: 0.2s;
+        padding: 9px 18px;
+        border-radius: 24px;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      #toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      #exit {
+        display: none;
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        opacity: 0.65;
+      }
+      .photo #hud {
+        visibility: hidden;
+        opacity: 0;
+      }
+      .photo #exit {
+        display: flex;
+      }
+      #shade {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        z-index: 5;
+        background: #2016306e;
+        backdrop-filter: blur(8px);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #modal {
+        width: min(410px, 91vw);
+        max-height: 90vh;
+        overflow: auto;
+        padding: 30px;
+        border-radius: 28px;
+        position: relative;
+        text-align: center;
+        touch-action: pan-y;
+      }
+      #modal h2 {
+        font: 600 29px fredoka;
+        margin: 4px 0 14px;
+      }
+      #modal p {
+        color: #efdef3;
+        margin: 10px 0;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      #modal small {
+        display: block;
+        margin: 14px 0;
+        color: #cfb9dc;
+      }
+      #modal button {
+        padding: 11px 22px;
+        background: #ffffff14;
+        border-radius: 16px;
+        margin-top: 8px;
+        width: 100%;
+      }
+      #modal .go {
+        background: var(--gold);
+        color: var(--ink);
+        box-shadow: 0 4px 0 #dc8d49;
+        font: 600 18px fredoka;
+      }
+      #modal .emblem svg {
+        height: 56px;
+        width: 56px;
+        margin-bottom: 5px;
+      }
+      #modal .danger {
+        color: #ffbfae;
+        background: none;
+        font-size: 13px;
+        padding: 6px;
+      }
+      @media (max-width: 1050px) {
+        #tips {
+          display: none;
+        }
+        #quest {
+          width: 210px;
+          padding: 14px;
+        }
+        #quest h2 {
+          font-size: 19px;
+        }
+        .task {
+          font-size: 13px;
+        }
+        #actions {
+          flex-direction: column;
+        }
+        .round {
+          height: 42px;
+          width: 42px;
+        }
+        #money {
+          height: 42px;
+        }
+      }
+      @media (max-width: 760px), (max-height: 560px) {
+        :root {
+          --edge: 13px;
+        }
+        #brand {
+          top: 12px;
+          font-size: 24px;
+          gap: 4px;
+        }
+        #brand svg {
+          width: 36px;
+        }
+        #top {
+          gap: 5px;
+        }
+        .round {
+          width: 37px;
+          height: 37px;
+        }
+        .round svg {
+          width: 19px;
+          height: 19px;
+        }
+        #money {
+          font-size: 19px;
+          gap: 4px;
+          padding: 0 9px;
+          height: 37px;
+        }
+        #money svg {
+          width: 23px;
+        }
+        #rate {
+          display: none;
+        }
+        #quest {
+          top: 62px;
+          width: 188px;
+          padding: 10px 12px;
+          border-radius: 17px;
+        }
+        #questHead {
+          font-size: 10px;
+        }
+        #quest h2 {
+          font-size: 17px;
+          margin: 4px 0;
+        }
+        .task {
+          font-size: 12px;
+          line-height: 20px;
+        }
+        .reward {
+          margin-top: 5px;
+          padding-top: 5px;
+          font-size: 12px;
+        }
+        #tools {
+          bottom: max(16px, env(safe-area-inset-bottom));
+          border-radius: 21px;
+          gap: 4px;
+          padding: 6px;
+        }
+        .card {
+          width: min(17.5vw, 79px);
+          height: 87px;
+          border-radius: 15px;
+          padding-bottom: 6px;
+        }
+        .name {
+          font-size: 13px;
+        }
+        .price {
+          font-size: 12px;
+        }
+        .price svg {
+          width: 14px;
+          height: 14px;
+        }
+        #actions {
+          bottom: 129px;
+          gap: 6px;
+        }
+        #toast {
+          bottom: 175px;
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 480px) {
+        #brand {
+          font-size: 21px;
+        }
+        #brand svg {
+          width: 31px;
+        }
+        #actions {
+          flex-direction: row;
+          bottom: 130px;
+        }
+        #sound {
+          display: none;
+        }
+        #toast {
+          bottom: 182px;
+        }
+        #quest {
+          top: 58px;
+        }
+      }
+      @media (max-height: 560px) {
+        #tools {
+          bottom: 8px;
+        }
+        .card {
+          height: 65px;
+          width: 72px;
+          gap: 0;
+          padding-bottom: 2px;
+        }
+        .card img {
+          height: 58%;
+        }
+        .name {
+          font-size: 12px;
+        }
+        #actions {
+          bottom: 12px;
+        }
+        #toast {
+          bottom: 102px;
+        }
+        #quest {
+          width: 176px;
+        }
+        #quest h2 {
+          font-size: 16px;
+        }
+      }
+      /*story*/
+    </style>
+  </head>
+  <body>
+    <canvas id="sky"></canvas
+    ><canvas
+      id="world"
+      aria-label="Drag the planet to rotate. Select a building and click a patch of grass to place it."
+    ></canvas
+    ><canvas id="fx"></canvas>
+    <div id="grain" class="layer"></div>
+    <div id="receiver">
+      <div id="dial">
+        <span id="frequency"></span>
+        <div class="bar"><div id="strength"></div></div>
+        <span id="number"></span>
+      </div>
+      <div id="instruction" role="status"></div>
+      <div id="controls"><button id="hide">Hold to hide</button><button id="listen">Listen</button></div>
+    </div>
+    <div id="hud">
+      <div id="brand"></div>
+      <div id="top">
+        <div id="money" title="Sunlight • income every 5 seconds"></div>
+        <button class="round" id="sound" aria-label="Toggle sound"></button
+        ><button class="round" id="menu" aria-label="Game menu" title="Game menu"></button>
+      </div>
+      <div id="quest" class="glass">
+        <button id="questHead" aria-label="Show or hide goals"></button>
+        <div id="questBody"></div>
+      </div>
+      <div id="tips"></div>
+      <div id="tools" class="glass"></div>
+      <div id="actions">
+        <button class="round" id="undo" title="Undo last build (Z)" aria-label="Undo last build"></button
+        ><button class="round" id="home" title="Reset view (R)" aria-label="Reset view"></button
+        ><button class="round" id="photo" title="Photo mode (P)" aria-label="Photo mode"></button>
+      </div>
+      <div id="toast" class="glass" role="status"></div>
+    </div>
+    <button class="round" id="exit" title="Leave photo mode" aria-label="Leave photo mode"></button>
+    <div id="shade" hidden><div class="glass" id="modal" role="dialog" aria-modal="true"></div></div>
+    <!--licenses-->
+    <script>
+      /*game*/
+    </script>
+  </body>
+</html>

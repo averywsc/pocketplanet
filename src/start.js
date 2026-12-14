@@ -1,0 +1,12 @@
+thumbs()
+restore()
+hud()
+resetGifts()
+resize()
+if (W < 620 && H < 720) $('quest').classList.add('compact')
+// Draw a background immediately, including behind a restored letter.
+flight()
+render.render(scene, cam)
+resumeStory()
+addEventListener('resize', resize)
+requestAnimationFrame(frame)

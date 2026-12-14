@@ -1,1 +1,19 @@
-{"name":"pocket-planet","version":"1.0.0","private":true,"description":"A little world of your own.","scripts":{"build":"node build.cjs","test":"npm run build && node test.cjs"},"dependencies":{"three":"0.170.0"},"devDependencies":{"@fontsource/fredoka":"5.3.1","@fontsource/nunito":"5.3.1","esbuild":"0.28.2","playwright-core":"1.66.0"}}
+{
+  "name": "pocket-planet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A little world of your own.",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "npm run build && node test.cjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@fontsource/fredoka": "5.3.1",
+    "@fontsource/nunito": "5.3.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0"
+  }
+}

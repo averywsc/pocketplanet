@@ -1,0 +1,252 @@
+#receiver {
+  display: none;
+}
+#sky,
+#world {
+  transition: filter 2.1s ease;
+}
+.dusk #sky {
+  filter: sepia(0.27) saturate(1.65) hue-rotate(-34deg) brightness(0.64);
+}
+.dusk #world {
+  filter: sepia(0.15) saturate(0.84) brightness(0.82);
+}
+.morning #sky {
+  filter: hue-rotate(-42deg) saturate(0.8) brightness(1.21);
+}
+.night #sky {
+  filter: grayscale(0.9) sepia(0.64) hue-rotate(166deg) brightness(0.25);
+}
+.night #world {
+  filter: grayscale(0.92) sepia(0.58) hue-rotate(143deg) contrast(1.17) brightness(0.67);
+}
+#grain {
+  opacity: 0;
+  transition: opacity 1s;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    #1604084d 3px,
+    #06060b5e 4px
+  );
+  mix-blend-mode: multiply;
+}
+.night #grain {
+  opacity: 0.95;
+}
+.dusk #grain {
+  opacity: 0.27;
+}
+.night #brand {
+  font:
+    700 clamp(14px, 1.65vw, 26px) 'Courier New',
+    monospace;
+  letter-spacing: 0.13em;
+  color: #f2e3d3;
+  text-shadow:
+    2px 0 #c22739,
+    -2px 0 #298995;
+  transform: none;
+  top: calc(var(--edge) + 10px);
+}
+.searching #tools,
+.searching #money,
+.searching #quest,
+.searching #actions,
+.searching #tips {
+  display: none;
+}
+.night .round {
+  background: #11141bb8;
+  border: 1px solid #c5ebe44d;
+  box-shadow: none;
+}
+.searching #receiver {
+  display: flex;
+  position: fixed;
+  bottom: 4vh;
+  width: 100%;
+  align-items: center;
+  flex-direction: column;
+  gap: 13px;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  pointer-events: none;
+}
+#dial {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  letter-spacing: 1px;
+  font-size: 13px;
+  color: #b2d0c9;
+  text-shadow: 0 1px 5px #000;
+}
+.bar {
+  width: 130px;
+  background: #9cb7bb25;
+  height: 10px;
+  mask-image: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 7px);
+}
+#strength {
+  background: #bfe7d8;
+  height: 100%;
+}
+#controls {
+  display: flex;
+  gap: 14px;
+}
+#controls button {
+  background: #101820e8;
+  border: 1px solid #bae4d9a8;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #bfe7d8;
+  min-width: 158px;
+  border-radius: 3px;
+  padding: 14px 20px;
+}
+#controls #listen:not(:disabled),
+#hide.held {
+  background: #bfe7d8;
+  color: #1e3031;
+  box-shadow: 0 0 22px #99ffdf36;
+}
+#listen:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+#instruction {
+  color: #eef4ee;
+  text-shadow: 1px 2px 4px black;
+  font-size: 16px;
+}
+#receiver.alert #instruction,
+#receiver.alert #hide {
+  color: #ff9a89;
+  border-color: #ff8371;
+}
+#shade.reading {
+  background: #2519327d;
+  backdrop-filter: blur(5px);
+}
+#shade.reading #modal {
+  width: min(454px, 91vw);
+  text-align: left;
+}
+#shade.reading:not(.transmission) #modal {
+  background: linear-gradient(110deg, #fff8e2, #ffebc5);
+  color: #473052;
+  box-shadow:
+    0 9px 0 #c99376,
+    0 22px 70px #190f385e;
+  border: 3px solid #fffbdf;
+}
+#shade.reading:not(.transmission) p {
+  color: #60405b;
+  font-size: 17px;
+}
+#shade.reading:not(.transmission) button {
+  background: #624377;
+  color: #fff4d9;
+  box-shadow: 0 4px 0 #342745;
+}
+.label {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #a45546;
+  margin-bottom: 14px;
+}
+#shade.transmission {
+  background: #07050c9c;
+}
+#shade.transmission #modal {
+  border: 1px solid #98a4a563;
+  border-radius: 4px;
+  background: linear-gradient(142deg, #192128f7, #0c0d14fa);
+  box-shadow: 0 20px 90px #000;
+}
+.transmission #modal p {
+  font:
+    500 17px/1.46 Georgia,
+    serif;
+  color: #e4dfd0;
+  margin: 14px 0;
+}
+.transmission #modal h2 {
+  font:
+    400 32px/1.1 Georgia,
+    serif;
+  color: #fff0d4;
+}
+.transmission .label {
+  color: #ff917e;
+  font-family: monospace;
+}
+#shade.transmission button {
+  background: #223234;
+  color: #cfebe2;
+  border: 1px solid #bcdad761;
+  box-shadow: none;
+  border-radius: 2px;
+  font:
+    600 14px 'Courier New',
+    monospace;
+}
+#shade.transmission button:hover {
+  background: #394b4f;
+}
+#shade.transmission #answer {
+  background: #602829;
+  color: #ffded4;
+}
+.card img {
+  height: 60%;
+  top: -4px;
+}
+@media (max-width: 640px) {
+  #instruction {
+    text-align: center;
+    max-width: 94vw;
+    font-size: 14px;
+  }
+  #controls button {
+    min-width: 132px;
+    font-size: 12px;
+    padding: 12px;
+  }
+  #dial {
+    font-size: 11px;
+    gap: 9px;
+  }
+  .bar {
+    width: 88px;
+  }
+  #shade.reading #modal {
+    padding: 23px;
+  }
+}
+@media (max-height: 610px) {
+  .searching #receiver {
+    bottom: 10px;
+    gap: 5px;
+  }
+  #controls button {
+    padding: 8px 12px;
+  }
+  #dial {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  #hud,
+  #world,
+  #sky,
+  #grain {
+    transition: none;
+  }
+}
