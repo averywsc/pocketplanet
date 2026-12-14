@@ -91,6 +91,7 @@ function save() {
         coins,
         stage,
         muted,
+        levels,
         collected,
         memory,
         ending,
@@ -101,28 +102,6 @@ function save() {
   } catch (e) {
     canSave = false
   }
-}
-let audio
-function chime(notes = [550], duration = 0.35) {
-  if (muted) return
-  try {
-    audio ??= new AudioContext()
-    if (audio.state === 'suspended') audio.resume()
-    notes.forEach((hz, i) => {
-      let o = audio.createOscillator(),
-        g = audio.createGain(),
-        t = audio.currentTime + i * 0.084
-      o.frequency.value = hz
-      o.type = 'sine'
-      g.gain.setValueAtTime(0.0001, t)
-      g.gain.exponentialRampToValueAtTime(0.105, t + 0.018)
-      g.gain.exponentialRampToValueAtTime(0.0001, t + duration)
-      o.connect(g)
-      g.connect(audio.destination)
-      o.start(t)
-      o.stop(t + duration + 0.05)
-    })
-  } catch {}
 }
 let toastTimeout
 function toast(s, dur = 2100) {
@@ -135,7 +114,8 @@ function updateSound() {
   $('sound').innerHTML = icon(
     path('M3 9h4l5-4v14l-5-4H3Z') + path(muted ? 'M16 10l5 5m0-5l-5 5' : 'M16 9q3 3 0 6m3-9q5 6 0 12'),
   )
-  $('sound').title = muted ? 'Turn on sound' : 'Mute sound'
+  $('sound').title = (muted ? 'Turn on sound' : 'Mute sound') + ' (M) · Sound settings (V)'
+  $('sound').setAttribute('aria-pressed', String(!muted))
 }
 function money() {
   $('balance').textContent = coins
@@ -218,7 +198,7 @@ function menu() {
       '</small><button class="go" id="ok">Back to world</button><button id="auto">' +
       (rotating ? 'Stop rotation' : 'Start gentle rotation') +
       '</button><button id="toggle">' +
-      (muted ? 'Sound off' : 'Sound on') +
+      'Sound settings' +
       '</button><button class="danger" id="new">Start over</button>',
   )
   $('ok').onclick = dismiss
@@ -226,10 +206,7 @@ function menu() {
     rotating = !rotating
     dismiss()
   }
-  $('toggle').onclick = () => {
-    toggleSound()
-    menu()
-  }
+  $('toggle').onclick = mixer
   $('new').onclick = confirmReset
   if (ending) {
     let b = document.createElement('button')
@@ -241,9 +218,10 @@ function menu() {
 }
 function toggleSound() {
   muted = !muted
-  if (muted) endDrone()
+  if (!muted) soundscape.unlock()
+  soundscape.mix()
   updateSound()
-  chime([523, 659])
+  soundscape.event('on')
   save()
 }
 $('sound').onclick = toggleSound
@@ -254,6 +232,7 @@ $('shade').onclick = (e) => {
 $('questHead').onclick = () => $('quest').classList.toggle('compact')
 function togglePhoto() {
   photo = !photo
+  if (photo) soundscape.event('camera')
   document.body.classList.toggle('photo', photo)
   hover = null
 }
@@ -306,7 +285,7 @@ function thumbs() {
       '</span>'
     b.onclick = () => {
       choose(i)
-      chime([392 * 2 ** (i / 12)], 0.16)
+      soundscape.event('select', i)
     }
     $('tools').appendChild(b)
     cards.push(b)
@@ -393,7 +372,7 @@ function undo() {
   if (!o) return
   coins += types[o.type][1]
   toast('Undid ' + types[o.type][0].toLowerCase() + ' · +' + types[o.type][1] + ' sunlight')
-  chime([440, 330])
+  soundscape.event('undo')
   hud()
   save()
 }
@@ -407,7 +386,7 @@ function build(x, y) {
     collected++
     burst(x, y, 14)
     floater(x, y, '+15')
-    chime([784, 988, 1174])
+    soundscape.event('sun', x)
     hud()
     save()
     return
@@ -417,7 +396,7 @@ function build(x, y) {
   let why = valid(n)
   if (why) {
     toast(why)
-    chime([185], 0.13)
+    soundscape.event('invalid')
     return
   }
   $('toast').classList.remove('show')
@@ -430,11 +409,11 @@ function build(x, y) {
   if (stage === 0 && amount(0) === 3 && amount(1) < 2 && t === 0) choose(1)
   if (stage === 1 && amount(3) === 2 && amount(2) < 1 && t === 3) choose(2)
   if (stage === 2 && t === 4 && !far()) {
-    knocks(2)
+    soundscape.knock(2, 0.76)
     toast('Rotate to the far side for the next beacon', 3600)
   }
   burst(x, y, 18)
-  chime([392, 494, 587].map((v) => v * (1 + t * 0.08)))
+  soundscape.place(t, x, pairs() > before)
   check()
 }
 function restore() {
@@ -446,7 +425,8 @@ function restore() {
     ending = a.ending || ''
     coins = a.coins
     stage = a.stage
-    muted = a.muted
+    muted = !!a.muted
+    for (const k in levels) if (Number.isFinite(a.levels?.[k])) levels[k] = clamp(a.levels[k], 0, 100)
     collected = a.collected || 0
     a.builds.forEach(([t, x, y, z, angle]) => create(t, V(x, y, z), angle, true))
   } catch {
@@ -463,7 +443,6 @@ function spin(dx, dy) {
 }
 world.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || hiding) return
-  if (dark()) soundContext()
   world.setPointerCapture(e.pointerId)
   points.set(e.pointerId, V(e.clientX, e.clientY, 0))
   hover = null
@@ -502,6 +481,7 @@ world.addEventListener('pointermove', (e) => {
     let t = performance.now(),
       dt = max(12, t - drag.last)
     spin(dx, dy)
+    soundscape.spinBy((Math.hypot(dx, dy) * 1000) / dt)
     velocity.set((dx * 1000) / dt, (dy * 1000) / dt, 0).clampLength(0, 650)
     drag.last = t
   }
@@ -528,6 +508,10 @@ world.addEventListener(
 )
 window.onkeydown = (e) => {
   if (!$('shade').hidden) {
+    if (e.key.toLowerCase() === 'm' && !e.repeat) {
+      if ($('muteAll')) $('muteAll').click()
+      else toggleSound()
+    }
     if (!page && e.key === 'Escape') dismiss()
     return
   }
@@ -542,6 +526,10 @@ window.onkeydown = (e) => {
     listenNow()
     return
   }
+  if (k === 'v' && !photo) {
+    mixer()
+    return
+  }
   if (dark() && !['m', 'escape'].includes(k) && !k.startsWith('arrow')) return
   if (k === 'p' || (k === 'escape' && photo)) {
     togglePhoto()
@@ -549,7 +537,7 @@ window.onkeydown = (e) => {
   }
   if (k === 'escape') menu()
   if (k === 'r') resetView()
-  if (k === 'm') toggleSound()
+  if (k === 'm' && !e.repeat) toggleSound()
   if (k === 'z' && !photo) undo()
   if ('12345'.includes(k) && !photo) choose(+k - 1)
   if (k === '+' || k === '=') goalZoom = min(goalZoom * 1.14, 2.45)

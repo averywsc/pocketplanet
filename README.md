@@ -19,7 +19,10 @@ Open [index.html](index.html) directly in a browser with WebGL 2. The game inclu
 | R | Centre the globe |
 | P | Toggle photo mode |
 | M | Toggle sound |
+| V | Adjust music, sound effects and ambience |
 | Esc | Open or close the menu |
+
+Click, tap or press a key to start the soundtrack. You can also open **Sound settings** from the menu. Headphones bring out the directional sounds.
 
 The game saves automatically in this browser. Use the same file path and browser profile to continue. Private browsing or blocked local storage can prevent saves from persisting.
 

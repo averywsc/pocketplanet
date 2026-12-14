@@ -7,6 +7,23 @@ const url = require('node:url').pathToFileURL(require('node:path').resolve(__dir
     args: ['--enable-unsafe-swiftshader'],
   })
   const page = await browser.newPage({ viewport: { width: 1360, height: 820 } })
+  // Tap the final output in the test profile to check the actual mix and mute control.
+  await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (target, ...args) {
+      if (target instanceof AudioDestinationNode) {
+        const meter = this.context.createAnalyser()
+        meter.fftSize = 2048
+        connect.call(this, meter)
+        const samples = new Float32Array(meter.fftSize)
+        window.outputLevel = () => {
+          meter.getFloatTimeDomainData(samples)
+          return Math.max(...samples.map(Math.abs))
+        }
+      }
+      return connect.call(this, target, ...args)
+    }
+  })
   const errors = []
   page.on('pageerror', (e) => {
     errors.push(e)
@@ -44,6 +61,17 @@ const url = require('node:url').pathToFileURL(require('node:path').resolve(__dir
     await page.waitForTimeout(500)
     await page.mouse.click(718, 565)
     assert.equal((await state()).collected, 1)
+    await page.waitForFunction(() => window.outputLevel?.() > 0.002, null, { timeout: 5000 })
+    await page.keyboard.press('v')
+    await page.locator('#level-music').focus()
+    await page.keyboard.press('ArrowLeft')
+    assert.equal((await state()).levels.music, 77)
+    await tap('muteAll')
+    await page.waitForFunction(() => window.outputLevel() < 0.00001, null, { timeout: 4000 })
+    await tap('muteAll')
+    await page.waitForFunction(() => window.outputLevel() > 0.002, null, { timeout: 4000 })
+    await tap('doneMix')
+    console.log('Music output, mixer and mute passed')
     await place(1, 619, 329)
     await tap('undo')
     assert.equal((await state()).builds.length, 0)
@@ -58,6 +86,9 @@ const url = require('node:url').pathToFileURL(require('node:path').resolve(__dir
     assert.equal((await state()).page, 'l0')
     await page.reload()
     await tap('continue')
+    await page.keyboard.press('v')
+    assert.equal(await page.locator('#level-music').inputValue(), '77')
+    await tap('doneMix')
     for (let args of [
       [4, 650, 385],
       [4, 745, 304],
@@ -109,6 +140,8 @@ const url = require('node:url').pathToFileURL(require('node:path').resolve(__dir
         dx = -r * Math.sin(lon) * Math.cos(lat),
         dy = r * Math.sin(lat)
       await drag(680 - dx / 2, 373 - dy / 2, dx, dy)
+      if (i === 0)
+        await page.waitForFunction(() => window.outputLevel?.() > 0.002, null, { timeout: 4000 })
       if (i === 1) {
         await page.waitForSelector('#receiver.alert', { timeout: 9500 })
         await page.keyboard.down('Space')

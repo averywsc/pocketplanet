@@ -86,8 +86,7 @@ function storyPage(id) {
   let rec = id[0] === 't',
     i = +id.slice(1)
   let [label, title, lines, button] = rec ? recordings[i] : letters[i]
-  if (dark()) rumble(0.22)
-  if (rec && i < 2) knocks(3)
+  soundscape.pageSound(id)
   $('shade').className = 'reading ' + (dark() ? 'transmission' : '')
   modal(
     '<div class="label">' +
@@ -103,7 +102,6 @@ function storyPage(id) {
   $('continue').onclick = () => {
     page = ''
     closeStory()
-    if (dark()) soundContext()
     if (rec) memory = i + 1
     if (memory === 3 && dark()) finale()
     else if (!dark() && stage < 3) check()
@@ -118,6 +116,7 @@ function storyPage(id) {
   }
 }
 function closeStory() {
+  soundscape.stopPage()
   $('shade').className = ''
   dismiss()
 }
@@ -126,12 +125,11 @@ function finale() {
   save()
   hiding = false
   locked = false
-  endDrone()
   $('shade').className = 'reading transmission'
   modal(
     '<div class="label">LIVE &nbsp; / &nbsp; 20:17:00</div><h2>Knock. Knock.</h2><p>Two knocks. Your part of the game.</p><p>“Come on, June. Just three little taps and we can trade places.”</p><p>The mill key is turning under your thumb. Behind the cupboard door, something is practising the sound of your breathing.</p><button id="answer">Knock back three times</button><button id="break">Snap the key</button>',
   )
-  knocks(2)
+  soundscape.pageSound('choice')
   $('answer').onclick = () => finish('inside')
   $('break').onclick = () => finish('dawn')
 }
@@ -140,10 +138,7 @@ function finish(which) {
   stage = 4
   page = 'end'
   save()
-  if (which === 'inside') {
-    knocks(3)
-    rumble(0.44)
-  } else chime([392, 523, 659, 784], 1.5)
+  soundscape.pageSound(which)
   showEnding()
 }
 function showEnding() {
@@ -206,7 +201,6 @@ function syncStory() {
     document.body.classList.remove('photo')
     $('toast').classList.remove('show')
   }
-  if (!dark()) endDrone()
   $('brand').innerHTML = dark()
     ? 'WICK MILL &nbsp; / &nbsp; 20:17'
     : ending === 'inside'
@@ -234,12 +228,10 @@ function chapterFinished() {
   syncStory()
   save()
   if (stage < 3) {
-    chime(stage === 1 ? [523, 659, 784, 1046] : [523, 494, 392, 277], 0.85)
     $('quest').classList.remove('compact')
     burst(cx, cy, 42, true)
     choose(stage === 1 ? 3 : 4)
   } else {
-    knocks(2)
     rotating = false
     resetView()
   }
@@ -250,89 +242,15 @@ const sources = [normal(-53, 22), normal(68, -15), normal(172, 37)]
 const rx = $('receiver'),
   listen = $('listen'),
   hide = $('hide')
-let drone = null
-function soundContext() {
-  if (muted) return null
-  try {
-    audio ??= new AudioContext()
-    if (audio.state === 'suspended') audio.resume()
-    return audio
-  } catch {
-    return null
-  }
-}
-function noise(hz, to, duration, gain, delay = 0, kind = 'sine') {
-  let ac = soundContext()
-  if (!ac) return
-  let osc = ac.createOscillator(),
-    volume = ac.createGain(),
-    t = ac.currentTime + delay
-  osc.type = kind
-  osc.frequency.setValueAtTime(hz, t)
-  osc.frequency.exponentialRampToValueAtTime(to, t + duration)
-  volume.gain.setValueAtTime(0.0001, t)
-  volume.gain.exponentialRampToValueAtTime(gain, t + 0.012)
-  volume.gain.exponentialRampToValueAtTime(0.0001, t + duration)
-  osc.connect(volume)
-  volume.connect(ac.destination)
-  osc.start(t)
-  osc.stop(t + duration + 0.04)
-}
-function knocks(n) {
-  for (let j = 0; j < n; j++) {
-    noise(185, 70, 0.19, j === 2 ? 0.11 : 0.31, j * 0.44)
-    noise(705, 210, 0.07, 0.047, j * 0.44, 'triangle')
-  }
-}
-function rumble(strength) {
-  noise(88, 24, 1.9, strength, 0, 'triangle')
-  noise(119, 32, 2.6, strength * 0.44)
-}
-function endDrone() {
-  if (!drone) return
-  drone.gain.disconnect()
-  drone.nodes.forEach((o) => o.stop())
-  drone = null
-}
-function ambient() {
-  if (muted || document.hidden || !dark() || !audio) {
-    endDrone()
-    return
-  }
-  if (!drone) {
-    let gain = audio.createGain()
-    gain.gain.value = 0.04
-    gain.connect(audio.destination)
-    let nodes = [48, 49.1, 72.4, 96.2].map((h) => {
-      let o = audio.createOscillator()
-      o.frequency.value = h
-      o.connect(gain)
-      o.start()
-      return o
-    })
-    drone = { gain, nodes }
-  }
-  drone.gain.gain.setTargetAtTime(hiding ? 0.009 : 0.028 + menace * 0.029, audio.currentTime, 0.12)
-}
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    endDrone()
-    hiding = false
-  }
-})
 function darkMenu() {
   hiding = false
-  endDrone()
   modal(
     '<h2>Wick Mill</h2><p>Drag the red signal inside the centre ring. If the signal is behind the planet, drag in the direction of the arrow. Tune in, then press Listen.</p><p>When the eye opens, hold Hide or the space bar until it closes. If it catches you, the signal moves.</p><button id="ok" class="go">Resume</button><button id="toggle">' +
-      (muted ? 'Sound off' : 'Sound on') +
+      'Sound settings' +
       '</button><button id="again">Read last message</button><button class="danger" id="new">Start over</button>',
   )
   $('ok').onclick = dismiss
-  $('toggle').onclick = () => {
-    toggleSound()
-    darkMenu()
-  }
+  $('toggle').onclick = mixer
   $('again').onclick = () => {
     dismiss()
     storyPage(memory ? 't' + (memory - 1) : 'l2')
@@ -372,7 +290,6 @@ function confirmReset() {
 }
 function listenNow() {
   if (locked && !hiding && dark() && !page) {
-    endDrone()
     storyPage('t' + memory)
   }
 }
@@ -380,7 +297,6 @@ listen.onclick = listenNow
 hide.onpointerdown = (e) => {
   hide.setPointerCapture(e.pointerId)
   hiding = true
-  noise(105, 35, 0.5, 0.21)
 }
 hide.onlostpointercapture = hide.onpointerup = hide.onpointercancel = () => (hiding = false)
 window.addEventListener('keyup', (e) => {
@@ -493,10 +409,10 @@ function veil(t) {
 function radio(dt) {
   let g = ctx
   tuneTime(dt)
-  ambient()
   veil(time)
   let p = sources[memory].clone().applyQuaternion(globe.quaternion),
     r = scale * zoom * R
+  soundscape.follow(p.x, p.z)
   let angle = Math.atan2(-p.y, p.x),
     dist = Math.hypot(p.x, p.y),
     front = p.z > 0.06
@@ -561,7 +477,7 @@ function radio(dt) {
   if (center && !hiding && lost <= 0 && menace < 0.22 && (memory !== 1 || evaded))
     lock = clamp(lock + dt * 1.18)
   else lock = 0
-  if (lock === 1 && !locked) chime([310, 620])
+  if (lock === 1 && !locked) soundscape.event('lock')
   locked = lock >= 1
   listen.disabled = !locked
   let msg =
@@ -591,8 +507,7 @@ function tuneTime(dt) {
   let cycle = phaseTime % (17 - memory * 0.6)
   menace = clamp((cycle - 6.5) / 3) * clamp((11.3 - cycle) / 1.4)
   if (menace > 0.2 && time - lastPulse > 0.78) {
-    noise(98, 39, 0.34, 0.15)
-    noise(74, 33, 0.31, 0.13, 0.18)
+    soundscape.event('pulse')
     lastPulse = time
   }
   if (menace > 0.95 && hiding) evaded = true
@@ -601,7 +516,7 @@ function tuneTime(dt) {
     phaseTime = 0
     menace = 0
     lock = 0
-    rumble(0.38)
+    soundscape.event('lost')
     spin(1.59 * scale * zoom * R, 0.33 * scale * zoom * R)
     velocity.setScalar(0)
   }

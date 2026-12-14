@@ -2,7 +2,7 @@ const fs = require('fs')
 const read = (f) => fs.readFileSync(f, 'utf8')
 const js = require('esbuild').buildSync({
   stdin: {
-    contents: ['core', 'game', 'play', 'story', 'atmosphere', 'start']
+    contents: ['core', 'game', 'play', 'story', 'atmosphere', 'audio', 'start']
       .map((name) => read('src/' + name + '.js'))
       .join('\n'),
     resolveDir: process.cwd(),
